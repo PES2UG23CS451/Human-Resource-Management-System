@@ -17,6 +17,7 @@ import usersRoutes from './routes/users.routes';
 import { config } from './config/env';
 
 const app = express();
+app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(helmet());
 app.use(cors({ origin: config.FRONTEND_ORIGIN, credentials: true }));
