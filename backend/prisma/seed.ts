@@ -197,7 +197,12 @@ async function main(): Promise<void> {
   for (const employeeCode of ['EMP002', 'EMP004']) {
     const employee = employeeRows.find((item) => item.employeeCode === employeeCode)!;
     const type = leaveTypes.find((item) => item.code === 'CL')!;
-    const existing = await prisma.leaveRequest.findFirst({ where: { employeeId: employee.id, startDate: pendingDate, status: LeaveRequestStatus.PENDING } });
+    const existing = await prisma.leaveRequest.findFirst({
+  where: {
+    employeeId: employee.id,
+    reason: 'Sample personal leave request',
+  },
+});
     if (!existing) {
       await prisma.leaveRequest.create({
         data: {
