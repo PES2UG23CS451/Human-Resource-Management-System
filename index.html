@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12233f">
+  <title>PeopleDesk | HRMS Demo</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17243b;
+      --muted: #64748b;
+      --line: #e4eaf1;
+      --surface: #fff;
+      --canvas: #f5f7fb;
+      --navy: #12233f;
+      --blue: #3569d4;
+      --blue-soft: #edf3ff;
+      --green: #18764b;
+      --green-soft: #e8f6ee;
+      --amber: #956200;
+      --amber-soft: #fff5dc;
+      --red: #b13d3d;
+      --red-soft: #fff0ef;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); font-size: 14px; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app-shell { display: grid; grid-template-columns: 238px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar { background: var(--navy); color: #d7e2f3; padding: 22px 14px; display: flex; flex-direction: column; }
+    .brand { display: flex; gap: 11px; align-items: center; padding: 2px 9px 24px; color: white; }
+    .brand-mark { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 11px; background: #527ee4; font-weight: 800; font-size: 16px; }
+    .brand strong { display: block; font-size: 15px; letter-spacing: .2px; }
+    .brand small { display: block; margin-top: 2px; color: #a9bad5; font-size: 11px; }
+    .nav-label { margin: 13px 10px 8px; color: #8da1bf; font-size: 10px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; }
+    .nav-list { display: grid; gap: 4px; }
+    .nav-item { width: 100%; padding: 10px 11px; border: 0; border-radius: 8px; text-align: left; color: #c6d3e7; background: transparent; display: flex; align-items: center; gap: 11px; }
+    .nav-item:hover { background: #1d3458; color: white; }
+    .nav-item.active { background: #294676; color: white; box-shadow: inset 3px 0 #91b1ff; }
+    .nav-icon { width: 20px; text-align: center; color: #a9c1ef; }
+    .sidebar-bottom { margin-top: auto; padding: 15px 9px 0; border-top: 1px solid #2a3d5a; color: #a9bad5; font-size: 11px; line-height: 1.55; }
+    .main { min-width: 0; }
+    .topbar { height: 66px; padding: 0 30px; border-bottom: 1px solid var(--line); background: #fff; display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+    .crumb { color: var(--muted); font-size: 13px; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .avatar { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 50%; color: #3156a4; background: #e9effc; font-weight: 700; }
+    .content { max-width: 1500px; margin: auto; padding: 28px 30px 52px; }
+    .page-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
+    h1 { margin: 0; color: #17243b; font-size: 25px; letter-spacing: -.5px; }
+    .subtitle { margin: 7px 0 0; color: var(--muted); line-height: 1.5; }
+    h2 { margin: 0 0 14px; font-size: 16px; }
+    h3 { margin: 0 0 10px; font-size: 14px; }
+    .card { min-width: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 2px 8px #162b4c08; }
+    .card-pad { padding: 18px; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 18px 0; }
+    .stat-card { padding: 17px 18px; }
+    .stat-label { color: var(--muted); font-size: 12px; }
+    .stat-value { display: block; margin-top: 9px; font-size: 25px; font-weight: 750; letter-spacing: -.5px; }
+    .stat-foot { margin-top: 6px; color: var(--muted); font-size: 11px; }
+    .grid-2 { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, .8fr); gap: 16px; }
+    .section-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+    .section-row h2 { margin: 0; }
+    .btn { border: 1px solid var(--line); border-radius: 7px; padding: 8px 12px; color: #30425d; background: #fff; font-weight: 650; }
+    .btn:hover { background: #f6f8fc; border-color: #c7d2e0; }
+    .btn-primary { border-color: var(--blue); background: var(--blue); color: white; }
+    .btn-primary:hover { background: #2857b7; color: white; }
+    .btn-danger { color: var(--red); }
+    .btn-sm { padding: 5px 8px; font-size: 12px; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-bottom: 14px; }
+    .toolbar .field { min-width: 190px; }
+    .field { display: grid; gap: 6px; min-width: 0; }
+    .field label { color: #43536c; font-size: 12px; font-weight: 700; }
+    input, select, textarea { width: 100%; min-width: 0; border: 1px solid #d5deea; border-radius: 7px; padding: 9px 10px; color: var(--ink); background: white; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: #7d9de4; box-shadow: 0 0 0 3px #3569d41c; }
+    input[readonly] { background: #f6f8fb; color: #56657b; }
+    .form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .form-grid .span-2 { grid-column: span 2; }
+    .form-grid .span-3 { grid-column: 1 / -1; }
+    .form-actions { display: flex; gap: 8px; margin-top: 15px; }
+    .form-card { padding: 18px; margin-bottom: 15px; }
+    .form-card[hidden] { display: none; }
+    .table-wrap { width: 100%; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; white-space: nowrap; font-size: 12px; }
+    th { position: sticky; top: 0; z-index: 1; padding: 10px 11px; color: #506078; background: #f6f8fb; text-align: left; font-weight: 750; border-bottom: 1px solid var(--line); }
+    td { padding: 10px 11px; border-bottom: 1px solid #edf0f5; vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #fafcff; }
+    .empty { padding: 28px; color: var(--muted); text-align: center; }
+    .actions { display: flex; align-items: center; gap: 6px; }
+    .badge { display: inline-flex; align-items: center; border-radius: 20px; padding: 4px 8px; color: #45556d; background: #eff2f7; font-size: 11px; font-weight: 700; }
+    .badge-green { color: var(--green); background: var(--green-soft); }
+    .badge-amber { color: var(--amber); background: var(--amber-soft); }
+    .badge-red { color: var(--red); background: var(--red-soft); }
+    .badge-blue { color: #3159a9; background: var(--blue-soft); }
+    .notice { padding: 12px 14px; border: 1px solid #f0d99b; border-radius: 9px; color: #69501b; background: #fff9e9; line-height: 1.5; }
+    .notice strong { color: #513b0f; }
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+    .report-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+    .report-card { padding: 17px; }
+    .qa { display: grid; gap: 12px; }
+    .qa-item { padding: 15px 17px; border: 1px solid var(--line); border-radius: 9px; background: white; }
+    .qa-item p { margin: 6px 0 0; color: #506078; line-height: 1.6; }
+    .checklist { display: grid; gap: 8px; }
+    .check-row { display: grid; grid-template-columns: minmax(200px, 1fr) 155px 36px; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid #edf0f5; }
+    .progress { height: 8px; border-radius: 99px; overflow: hidden; background: #e9edf4; }
+    .progress > span { display: block; height: 100%; background: #3d9b6b; }
+    .toast { position: fixed; right: 22px; bottom: 20px; z-index: 10; max-width: min(430px, calc(100vw - 32px)); padding: 12px 15px; border-radius: 8px; color: white; background: #172d4e; box-shadow: 0 8px 28px #10234240; }
+    .toast.error { background: #a83232; }
+    .footer-note { margin-top: 20px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    @media (max-width: 980px) {
+      .app-shell { grid-template-columns: 72px minmax(0, 1fr); }
+      .sidebar { padding: 17px 8px; }
+      .brand { justify-content: center; padding: 2px 0 20px; }
+      .brand-copy, .nav-label, .nav-text, .sidebar-bottom { display: none; }
+      .nav-item { justify-content: center; padding: 11px 5px; }
+      .nav-icon { font-size: 17px; }
+      .content { padding: 24px 20px 40px; }
+    }
+    @media (max-width: 700px) {
+      .app-shell { display: block; padding-bottom: 63px; }
+      .sidebar { position: fixed; z-index: 5; right: 0; bottom: 0; left: 0; height: 62px; padding: 4px 7px; }
+      .brand, .nav-label, .sidebar-bottom { display: none; }
+      .nav-list { height: 100%; display: flex; justify-content: space-around; gap: 2px; }
+      .nav-item { min-width: 0; flex: 1; padding: 5px 1px; display: grid; justify-items: center; gap: 1px; border-radius: 6px; }
+      .nav-icon { width: auto; line-height: 18px; font-size: 16px; }
+      .nav-text { display: block; max-width: 100%; overflow: hidden; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+      .topbar { height: 56px; padding: 0 14px; }
+      .top-actions .btn { padding: 6px 8px; font-size: 11px; }
+      .content { padding: 20px 13px 30px; }
+      .page-heading { display: block; }
+      .page-heading .btn { margin-top: 12px; }
+      h1 { font-size: 22px; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .stat-card { padding: 13px; }
+      .stat-value { font-size: 22px; }
+      .grid-2, .report-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-grid .span-3 { grid-column: 1 / -1; }
+      .check-row { grid-template-columns: minmax(120px, 1fr) 125px 28px; }
+      .toolbar .field { min-width: 145px; flex: 1; }
+    }
+    @media (max-width: 420px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .form-grid .span-2, .form-grid .span-3 { grid-column: auto; }
+      .top-actions .export-label { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+  (() => {
+    'use strict';
+    const STORE_KEY = 'peopledesk.hrms.demo.v1';
+    const TYPES = ['Casual Leave', 'Sick Leave', 'Earned Leave'];
+    const CHECK_ITEMS = [
+      'Offer letter', 'Appointment letter', 'Identity / address proof',
+      'Bank details submitted securely', 'Education / prior employment documents',
+      'Tax and payroll forms', 'Emergency contact', 'Policy acknowledgements',
+      'System and access request', 'Employee profile completed'
+    ];
+    const INDUCTION_ITEMS = [
+      'Company overview and structure', 'Role, goals and manager introduction',
+      'Code of conduct and workplace policies', 'Attendance, shifts and leave workflow',
+      'Payroll calendar and payslip access', 'Safety and emergency procedures',
+      'Information security briefing', 'Systems access and permissions',
+      'Team introductions and handover', 'Induction feedback and acknowledgement'
+    ];
+    const departments = ['Human Resources', 'Finance', 'Technology', 'Sales', 'Operations', 'Customer Support', 'Marketing'];
+    const employeesSeed = [
+      ['EMP001','Aarav Mehta','HR Executive','Human Resources','2024-02-12'],
+      ['EMP002','Diya Nair','Accounts Executive','Finance','2023-07-03'],
+      ['EMP003','Kabir Shah','Software Engineer','Technology','2022-11-14'],
+      ['EMP004','Mira Iyer','Recruiter','Human Resources','2025-01-06'],
+      ['EMP005','Rohan Das','Sales Associate','Sales','2024-08-19'],
+      ['EMP006','Anaya Rao','Operations Associate','Operations','2023-04-10'],
+      ['EMP007','Ishaan Kapoor','Finance Analyst','Finance','2025-05-05'],
+      ['EMP008','Tara Menon','Support Specialist','Customer Support','2026-11-02'],
+      ['EMP009','Neel Joshi','QA Analyst','Technology','2024-10-07'],
+      ['EMP010','Sana Kulkarni','Marketing Associate','Marketing','2026-11-16']
+    ].map((e, i) => ({
+      id:e[0], name:e[1], designation:e[2], department:e[3], joiningDate:e[4],
+      contact:`000000000${i+1}`, email:`${e[1].toLowerCase().replaceAll(' ','.')}@example.test`,
+      status:'Active', exitDate:'', openingBalances:{'Casual Leave':5,'Sick Leave':4,'Earned Leave':8}
+    }));
+    const id = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
+    const weekdayCount = (start, end) => {
+      if (!start || !end || start > end) return 0;
+      let n=0, d=new Date(`${start}T12:00:00`), last=new Date(`${end}T12:00:00`);
+      while (d <= last) { if (d.getDay() !== 0 && d.getDay() !== 6) n++; d.setDate(d.getDate()+1); }
+      return n;
+    };
+    const seedState = () => {
+      const attendance=[];
+      const leaveEvents=[
+        ['EMP001','Casual Leave','2026-11-06','2026-11-06',1],
+        ['EMP002','Sick Leave','2026-11-12','2026-11-13',2],
+        ['EMP003','Earned Leave','2026-11-20','2026-11-20',1],
+        ['EMP004','Casual Leave','2026-11-25','2026-11-25',1],
+        ['EMP005','Earned Leave','2026-11-27','2026-11-30',2]
+      ].map(v=>({id:id(),employeeId:v[0],type:v[1],startDate:v[2],endDate:v[3],days:v[4],status:'Approved',credited:0}));
+      const leaveOn = new Set();
+      leaveEvents.forEach(l => {
+        let d=new Date(`${l.startDate}T12:00:00`), end=new Date(`${l.endDate}T12:00:00`);
+        while(d<=end){ if(d.getDay()!==0 && d.getDay()!==6) leaveOn.add(`${l.employeeId}|${d.toISOString().slice(0,10)}`); d.setDate(d.getDate()+1); }
+      });
+      const absentOn=new Set(['EMP006|2026-11-04','EMP008|2026-11-10']);
+      const lateOn=new Map([['EMP001|2026-11-03',12],['EMP001|2026-11-17',8],['EMP004|2026-11-09',15],['EMP006|2026-11-19',6],['EMP010|2026-11-24',10]]);
+      for(let day=1;day<=30;day++){
+        const dt=`2026-11-${String(day).padStart(2,'0')}`;
+        for(const e of employeesSeed){
+          const dow=new Date(`${dt}T12:00:00`).getDay();
+          let status, inTime='';
+          if(dt<e.joiningDate) status='Not Joined';
+          else if(dow===0||dow===6) status='Weekly Off';
+          else if(leaveOn.has(`${e.id}|${dt}`)) status='Leave';
+          else if(absentOn.has(`${e.id}|${dt}`)) status='Absent';
+          else { status='Present'; const late=lateOn.get(`${e.id}|${dt}`)||0; inTime=late?`09:${String(late).padStart(2,'0')}`:'09:00'; }
+          attendance.push({id:id(),date:dt,employeeId:e.id,status,shiftStart:'09:00',inTime});
+        }
+      }
+      const payroll=[
+        ['EMP001',28000,8000,2000,1500,300,1200,0,1800,0],
+        ['EMP002',32000,9000,2500,2000,400,1500,0,2100,0],
+        ['EMP003',45000,12000,3000,3500,700,0,0,2800,0],
+        ['EMP004',30000,8500,2200,1800,350,1350,0,1950,0],
+        ['EMP005',26000,7000,1800,1200,250,0,0,1650,0]
+      ].map(p=>({id:id(),employeeId:p[0],month:'2026-11',basic:p[1],hra:p[2],conveyance:p[3],otherAllowance:p[4],otherDeductions:p[5],employeePF:p[6],employeeESI:p[7],employerPF:p[8],employerESI:p[9]}));
+      const checklist=items=>items.map(name=>({name,status:'Pending'}));
+      const onboarding=[{id:id(),employeeId:'EMP010',documents:checklist(CHECK_ITEMS),induction:checklist(INDUCTION_ITEMS)}];
+      [['Offer letter','Received'],['Appointment letter','Received'],['Education / prior employment documents','Received'],['Policy acknowledgements','Received'],['Employee profile completed','Received']].forEach(([name,status])=>{
+        const item=onboarding[0].documents.find(x=>x.name===name); if(item)item.status=status;
+      });
+      return {employees:employeesSeed,attendance,leaves:leaveEvents,payroll,onboarding};
+    };
+    const loadState=()=>{
+      try{
+        const raw=localStorage.getItem(STORE_KEY);
+        if(!raw) return seedState();
+        const parsed=JSON.parse(raw);
+        if(!parsed||!Array.isArray(parsed.employees)) return seedState();
+        return {...seedState(),...parsed};
+      }catch(e){ console.error(e); return seedState(); }
+    };
+    let state=loadState();
+    let view='dashboard', month='2026-11', search='', departmentFilter='', editing=null, toastTimer;
+    const app=document.getElementById('app');
+    const esc=(v='')=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const money=v=>Number(v||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+    const employee=id=>state.employees.find(e=>e.id===id);
+    const empName=id=>employee(id)?.name||'Unknown employee';
+    const monthStart=m=>`${m}-01`;
+    const monthEnd=m=>{const [y,mo]=m.split('-').map(Number);return `${m}-${String(new Date(y,mo,0).getDate()).padStart(2,'0')}`;};
+    const inMonth=(d,m)=>typeof d==='string'&&d.startsWith(m);
+    const statusBadge=s=>{
+      const cls=s==='Present'||s==='Approved'||s==='Received'||s==='Complete'?'badge-green':
+        s==='Absent'||s==='Rejected'||s==='Exited'?'badge-red':
+        s==='Pending'||s==='Leave'?'badge-amber':
+        s==='Active'?'badge-blue':'';
+      return `<span class="badge ${cls}">${esc(s)}</span>`;
+    };
+    function persist(){
+      try{localStorage.setItem(STORE_KEY,JSON.stringify(state));return true;}
+      catch(e){console.error(e);notify('Could not save in this browser. Export a backup and clear space.',true);return false;}
+    }
+    function notify(message,error=false){
+      clearTimeout(toastTimer);
+      document.querySelector('.toast')?.remove();
+      const el=document.createElement('div');el.className=`toast${error?' error':''}`;el.setAttribute('role','status');el.textContent=message;
+      document.body.append(el);toastTimer=setTimeout(()=>el.remove(),3600);
+    }
+    const navItems=[
+      ['dashboard','⌂','Dashboard'],['employees','♙','Employees'],['attendance','◷','Attendance'],
+      ['leave','▣','Leave'],['payroll','$','Payroll'],['onboarding','✓','Onboarding'],
+      ['reports','▤','Reports'],['guide','?','HRMS Guide']
+    ];
+    function shell(body){
+      const label=navItems.find(x=>x[0]===view)?.[2]||'Dashboard';
+      app.innerHTML=`<div class="app-shell">
+        <aside class="sidebar">
+          <div class="brand"><div class="brand-mark">P</div><div class="brand-copy"><strong>PeopleDesk</strong><small>HRMS practical demo</small></div></div>
+          <div class="nav-label">Workspace</div>
+          <nav class="nav-list" aria-label="Main navigation">${navItems.map(([key,icon,name])=>`<button class="nav-item ${view===key?'active':''}" data-view="${key}" aria-label="${name}"><span class="nav-icon">${icon}</span><span class="nav-text">${name}</span></button>`).join('')}</nav>
+          <div class="sidebar-bottom">Local demo · data stays in this browser<br>Use fictional data only.</div>
+        </aside>
+        <main class="main">
+          <header class="topbar"><div class="crumb">Workspace <span aria-hidden="true">/</span> <strong>${label}</strong></div>
+            <div class="top-actions"><button class="btn btn-sm" data-action="export-json" title="Download a local JSON backup"><span class="export-label">Export backup</span> ↓</button><button class="btn btn-sm" data-action="import-json">Import</button><input id="import-file" type="file" accept="application/json,.json" hidden><div class="avatar" title="Sample HR admin">HR</div></div>
+          </header>
+          <section class="content">${body}<p class="footer-note">Demo only. Data is saved in this browser’s local storage; it is not encrypted, synced, or backed up automatically. Do not enter real employee identity, bank, contact, or payroll information.</p></section>
+        </main>
+      </div>`;
+    }
+    function heading(title,sub,action=''){
+      return `<div class="page-heading"><div><h1>${title}</h1><p class="subtitle">${sub}</p></div>${action}</div>`;
+    }
+    function table(headers,rows,empty='No records yet.'){
+      if(!rows.length)return `<div class="empty">${empty}</div>`;
+      return `<div class="table-wrap"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+    }
+    function stat(label,value,foot=''){
+      return `<div class="card stat-card"><div class="stat-label">${label}</div><span class="stat-value">${value}</span>${foot?`<div class="stat-foot">${foot}</div>`:''}</div>`;
+    }
+    function monthPicker(){return `<div class="field"><label for="month-filter">Report month</label><input id="month-filter" type="month" value="${esc(month)}"></div>`;}
+    function employeeOptions(selected='',includeExited=false){
+      return state.employees.filter(e=>includeExited||e.status!=='Exited').map(e=>`<option value="${esc(e.id)}" ${e.id===selected?'selected':''}>${esc(e.id)} — ${esc(e.name)}</option>`).join('');
+    }
+    function totalForEmployee(id,field){
+      const e=employee(id);
+      if(!e)return 0;
+      return state.leaves.filter(l=>l.employeeId===id&&l.type===field&&l.status==='Approved').reduce((n,l)=>n+Number(l.days||0),0);
+    }
+    function getAttendanceSummary(m){
+      const [,mm]=m.split('-').map(Number);
+      const endDay=new Date(Number(m.slice(0,4)),mm,0).getDate();
+      const scheduledFor=e=>{
+        const start=e.joiningDate>monthStart(m)?e.joiningDate:monthStart(m);
+        const end=e.status==='Exited'&&e.exitDate&&e.exitDate<monthEnd(m)?e.exitDate:monthEnd(m);
+        if(start>end)return 0;
+        return weekdayCount(start,end);
+      };
+      return state.employees.map(e=>{
+        const records=state.attendance.filter(a=>a.employeeId===e.id&&inMonth(a.date,m)&&(!e.exitDate||a.date<=e.exitDate));
+        const count=s=>records.filter(a=>a.status===s).length;
+        const scheduled=scheduledFor(e), present=count('Present'), absent=count('Absent'), leave=count('Leave');
+        const late=records.filter(a=>a.status==='Present'&&a.inTime&&a.shiftStart&&a.inTime>a.shiftStart).length;
+        const eligible=Math.max(0,scheduled-leave);
+        return {employee:e,scheduled,present,absent,leave,weeklyOff:count('Weekly Off'),notJoined:count('Not Joined'),
+          unmarked:Math.max(0,eligible-present-absent),late,percent:eligible?present/eligible:0};
+      });
+    }
+    function dashboard(){
+      const active=state.employees.filter(e=>e.status==='Active').length;
+      const summary=getAttendanceSummary(month);
+      const absent=summary.reduce((n,r)=>n+r.absent,0), pendingLeaves=state.leaves.filter(l=>l.status==='Pending').length;
+      const activePayroll=state.payroll.filter(p=>p.month===month);
+      const newJoiners=state.employees.filter(e=>e.joiningDate&&inMonth(e.joiningDate,month)).length;
+      const recent=state.attendance.filter(a=>inMonth(a.date,month)).slice(-8).reverse();
+      return `${heading(`Good ${timeGreeting()}, HR team`,'Your sample HR workspace at a glance. Changes save automatically in this browser.',`<button class="btn btn-primary" data-view="employees">Manage employees</button>`)}
+        <div class="toolbar">${monthPicker()}</div>
+        <div class="stats">
+          ${stat('Active employees',active,'Employee master')}
+          ${stat('Attendance marked',summary.reduce((n,r)=>n+r.present+r.absent+r.leave,0),'For selected month')}
+          ${stat('Absence entries',absent,'Review before payroll cutoff')}
+          ${stat('Payroll records',activePayroll.length,'For selected month')}
+        </div>
+        <div class="grid-2">
+          <div class="card card-pad"><div class="section-row"><h2>Attendance overview</h2><button class="btn btn-sm" data-view="attendance">Open attendance</button></div>
+            ${table(['Employee','Present','Absent','Leave','Attendance'],summary.slice(0,6).map(r=>`<tr><td><strong>${esc(r.employee.name)}</strong><div class="muted small">${esc(r.employee.department)}</div></td><td>${r.present}</td><td>${r.absent}</td><td>${r.leave}</td><td>${(r.percent*100).toFixed(1)}%</td></tr>`))}
+          </div>
+          <div class="card card-pad"><div class="section-row"><h2>Needs attention</h2><span class="badge badge-amber">${pendingLeaves} pending leave</span></div>
+            <div class="notice"><strong>${absent} absence record(s)</strong> are marked in ${esc(month)}. Verify approved leave and attendance exceptions before preparing payroll.</div>
+            <p class="small muted" style="line-height:1.6;margin:15px 0 0">${newJoiners} new joiner(s) and ${state.employees.filter(e=>e.status==='Exited'&&inMonth(e.exitDate,month)).length} exit(s) in this month. Use Reports for summaries and CSV exports.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn btn-sm" data-view="leave">Review leave</button><button class="btn btn-sm" data-view="reports">Open reports</button></div>
+          </div>
+        </div>`;
+    }
+    function timeGreeting(){const h=new Date().getHours();return h<12?'morning':h<17?'afternoon':'evening';}
+    function employeeForm(e={}){
+      return `<form id="employee-form" class="card form-card" ${editing?'':'hidden'}>
+        <div class="section-row"><h2>${editing?'Edit employee':'Add employee'}</h2><button type="button" class="btn btn-sm" data-action="close-form">Close</button></div>
+        <div class="form-grid">
+          <div class="field"><label>Employee ID *</label><input name="id" required value="${esc(e.id||'')}" ${editing?'readonly':''} placeholder="e.g. EMP011"></div>
+          <div class="field"><label>Full name *</label><input name="name" required value="${esc(e.name||'')}"></div>
+          <div class="field"><label>Designation *</label><input name="designation" required value="${esc(e.designation||'')}"></div>
+          <div class="field"><label>Department *</label><input name="department" list="departments" required value="${esc(e.department||'')}"><datalist id="departments">${departments.map(d=>`<option value="${d}">`).join('')}</datalist></div>
+          <div class="field"><label>Joining date *</label><input name="joiningDate" type="date" required value="${esc(e.joiningDate||'')}"></div>
+          <div class="field"><label>Status</label><select name="status"><option ${e.status==='Active'?'selected':''}>Active</option><option ${e.status==='Exited'?'selected':''}>Exited</option></select></div>
+          <div class="field"><label>Contact (dummy)</label><input name="contact" value="${esc(e.contact||'')}" placeholder="Use dummy details only"></div>
+          <div class="field"><label>Email (dummy)</label><input name="email" type="email" value="${esc(e.email||'')}" placeholder="name@example.test"></div>
+          <div class="field"><label>Exit date</label><input name="exitDate" type="date" value="${esc(e.exitDate||'')}"></div>
+          <div class="field"><label>Opening Casual Leave</label><input name="cl" type="number" step="0.5" min="0" value="${e.openingBalances?.['Casual Leave']??5}"></div>
+          <div class="field"><label>Opening Sick Leave</label><input name="sl" type="number" step="0.5" min="0" value="${e.openingBalances?.['Sick Leave']??4}"></div>
+          <div class="field"><label>Opening Earned Leave</label><input name="el" type="number" step="0.5" min="0" value="${e.openingBalances?.['Earned Leave']??8}"></div>
+        </div><div class="form-actions"><button class="btn btn-primary" type="submit">Save employee</button><button class="btn" type="button" data-action="close-form">Cancel</button></div>
+      </form>`;
+    }
+    function employeesPage(){
+      const list=state.employees.filter(e=>(!search||`${e.id} ${e.name} ${e.department} ${e.designation}`.toLowerCase().includes(search.toLowerCase()))&&(!departmentFilter||e.department===departmentFilter));
+      const rows=list.map(e=>`<tr><td><strong>${esc(e.id)}</strong></td><td>${esc(e.name)}</td><td>${esc(e.designation)}</td><td>${esc(e.department)}</td><td>${esc(e.joiningDate)}</td><td>${statusBadge(e.status)}</td><td>${esc(e.contact||'—')}</td><td><div class="actions"><button class="btn btn-sm" data-edit="employee" data-id="${esc(e.id)}">Edit</button><button class="btn btn-sm btn-danger" data-delete="employee" data-id="${esc(e.id)}">Delete</button></div></td></tr>`);
+      return `${heading('Employee master','Create, update, and categorize sample employee profiles.',`<button class="btn btn-primary" data-action="new-employee">＋ Add employee</button>`)}
+        ${employeeForm(editing?employee(editing):{})}
+        <div class="card card-pad"><div class="toolbar"><div class="field"><label>Search employees</label><input id="search-box" type="search" value="${esc(search)}" placeholder="ID, name, department..."></div><div class="field"><label>Department</label><select id="dept-filter"><option value="">All departments</option>${[...new Set(state.employees.map(e=>e.department))].sort().map(d=>`<option ${d===departmentFilter?'selected':''}>${esc(d)}</option>`).join('')}</select></div><div id="employee-count" style="margin-left:auto" class="muted small">${list.length} employee(s)</div></div>
+        ${table(['ID','Name','Designation','Department','Joining date','Status','Contact (dummy)','Actions'],rows)}</div>`;
+    }
+    function attendanceForm(a={}){
+      return `<form id="attendance-form" class="card form-card" ${editing?'':'hidden'}>
+        <div class="section-row"><h2>${editing?'Edit attendance':'Mark attendance'}</h2><button type="button" class="btn btn-sm" data-action="close-form">Close</button></div>
+        <div class="form-grid">
+          <div class="field"><label>Date *</label><input name="date" type="date" required value="${esc(a.date||`${month}-01`)}"></div>
+          <div class="field"><label>Employee *</label><select name="employeeId" required>${employeeOptions(a.employeeId)}</select></div>
+          <div class="field"><label>Status *</label><select name="status" required>${['Present','Absent','Weekly Off','Leave','Not Joined'].map(s=>`<option ${a.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+          <div class="field"><label>Shift start</label><input name="shiftStart" type="time" value="${esc(a.shiftStart||'09:00')}"></div>
+          <div class="field"><label>In time</label><input name="inTime" type="time" value="${esc(a.inTime||'')}"></div>
+          <div class="field span-3"><span class="small muted">One attendance record per employee per date. Saving an existing employee/date updates that record.</span></div>
+        </div><div class="form-actions"><button class="btn btn-primary" type="submit">Save attendance</button><button class="btn" type="button" data-action="close-form">Cancel</button></div>
+      </form>`;
+    }
+    function attendancePage(){
+      const summary=getAttendanceSummary(month);
+      const records=state.attendance.filter(a=>inMonth(a.date,month)).sort((a,b)=>b.date.localeCompare(a.date)||a.employeeId.localeCompare(b.employeeId));
+      const rows=records.slice(0,250).map(a=>{
+        const late=a.status==='Present'&&a.inTime&&a.shiftStart&&a.inTime>a.shiftStart;
+        return `<tr><td>${esc(a.date)}</td><td>${esc(a.employeeId)}</td><td>${esc(empName(a.employeeId))}</td><td>${statusBadge(a.status)}</td><td>${esc(a.shiftStart||'—')}</td><td>${esc(a.inTime||'—')}</td><td>${late?minutesLate(a.shiftStart,a.inTime)+' min':'—'}</td><td><div class="actions"><button class="btn btn-sm" data-edit="attendance" data-id="${esc(a.id)}">Edit</button><button class="btn btn-sm btn-danger" data-delete="attendance" data-id="${esc(a.id)}">Delete</button></div></td></tr>`;
+      });
+      const sumRows=summary.map(r=>`<tr><td>${esc(r.employee.id)}</td><td>${esc(r.employee.name)}</td><td>${r.scheduled}</td><td>${r.present}</td><td>${r.absent}</td><td>${r.leave}</td><td>${r.weeklyOff}</td><td>${r.unmarked}</td><td>${r.late}</td><td>${(r.percent*100).toFixed(1)}%</td></tr>`);
+      return `${heading('Attendance management','Mark and correct daily attendance; working-day and attendance summaries update from the records.',`<button class="btn btn-primary" data-action="new-attendance">＋ Mark attendance</button>`)}
+        <div class="toolbar">${monthPicker()}<span class="muted small">Scheduled days use weekdays from the employee’s joining date. Attendance % = present ÷ (scheduled − approved leave). Unmarked days are shown separately.</span></div>
+        ${attendanceForm(editing?state.attendance.find(a=>a.id===editing):{})}
+        <div class="card card-pad" style="margin-bottom:15px"><div class="section-row"><h2>Monthly summary</h2><button class="btn btn-sm" data-export="attendance-summary">Export CSV</button></div>${table(['Employee ID','Name','Scheduled','Present','Absent','Leave','Weekly off','Unmarked','Late','Attendance %'],sumRows)}</div>
+        <div class="card card-pad"><div class="section-row"><h2>Daily register · ${esc(month)}</h2><span class="muted small">${records.length} record(s) · first 250 shown</span></div>${table(['Date','Employee ID','Employee','Status','Shift','In time','Late by','Actions'],rows)}</div>`;
+    }
+    function minutesLate(start,end){const [sh,sm]=start.split(':').map(Number),[eh,em]=end.split(':').map(Number);return Math.max(0,eh*60+em-sh*60-sm);}
+    function leaveForm(l={}){
+      return `<form id="leave-form" class="card form-card" ${editing?'':'hidden'}>
+        <div class="section-row"><h2>${editing?'Edit leave record':'Add leave record'}</h2><button type="button" class="btn btn-sm" data-action="close-form">Close</button></div>
+        <div class="form-grid">
+          <div class="field"><label>Employee *</label><select name="employeeId" required>${employeeOptions(l.employeeId)}</select></div>
+          <div class="field"><label>Leave type *</label><select name="type" required>${TYPES.map(t=>`<option ${l.type===t?'selected':''}>${t}</option>`).join('')}</select></div>
+          <div class="field"><label>Approval status</label><select name="status">${['Pending','Approved','Rejected'].map(s=>`<option ${l.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+          <div class="field"><label>Start date *</label><input name="startDate" type="date" required value="${esc(l.startDate||`${month}-01`)}"></div>
+          <div class="field"><label>End date *</label><input name="endDate" type="date" required value="${esc(l.endDate||l.startDate||`${month}-01`)}"></div>
+          <div class="field"><label>Days taken *</label><input name="days" type="number" min="0" step="0.5" required value="${l.days??1}"></div>
+          <div class="field"><label>Leave credited (optional)</label><input name="credited" type="number" min="0" step="0.5" value="${l.credited??0}"></div>
+          <div class="field span-2"><span class="small muted">Weekends are excluded by default when you choose “Auto-calculate weekdays” below. Override days if policy differs.</span><button type="button" class="btn btn-sm" data-action="calc-leave-days">Auto-calculate weekdays</button></div>
+        </div><div class="form-actions"><button class="btn btn-primary" type="submit">Save leave</button><button class="btn" type="button" data-action="close-form">Cancel</button></div>
+      </form>`;
+    }
+    function leavePage(){
+      const records=state.leaves.filter(l=>inMonth(l.startDate,month)).sort((a,b)=>b.startDate.localeCompare(a.startDate));
+      const balanceRows=[];
+      state.employees.forEach(e=>TYPES.forEach(type=>{
+        const opening=Number(e.openingBalances?.[type]??0);
+        const relevant=state.leaves.filter(l=>l.employeeId===e.id&&l.type===type&&inMonth(l.startDate,month));
+        const credited=relevant.reduce((n,l)=>n+Number(l.credited||0),0);
+        const taken=relevant.filter(l=>l.status==='Approved').reduce((n,l)=>n+Number(l.days||0),0);
+        balanceRows.push(`<tr><td>${esc(e.id)}</td><td>${esc(e.name)}</td><td>${esc(type)}</td><td>${opening.toFixed(1)}</td><td>${credited.toFixed(1)}</td><td>${taken.toFixed(1)}</td><td><strong>${(opening+credited-taken).toFixed(1)}</strong></td></tr>`);
+      }));
+      const rows=records.map(l=>`<tr><td>${esc(l.employeeId)}</td><td>${esc(empName(l.employeeId))}</td><td>${esc(l.type)}</td><td>${esc(l.startDate)}${l.endDate!==l.startDate?` – ${esc(l.endDate)}`:''}</td><td>${Number(l.days||0).toFixed(1)}</td><td>${statusBadge(l.status)}</td><td>${Number(l.credited||0).toFixed(1)}</td><td><div class="actions"><button class="btn btn-sm" data-edit="leave" data-id="${esc(l.id)}">Edit</button><button class="btn btn-sm btn-danger" data-delete="leave" data-id="${esc(l.id)}">Delete</button></div></td></tr>`);
+      return `${heading('Leave management','Record casual, sick, and earned leave; balances respond to approved leave and credits.',`<button class="btn btn-primary" data-action="new-leave">＋ Add leave</button>`)}
+        <div class="toolbar">${monthPicker()}<span class="muted small">Opening balances are maintained per employee in Employee Master. Only approved leave reduces the balance.</span></div>
+        ${leaveForm(editing?state.leaves.find(l=>l.id===editing):{})}
+        <div class="card card-pad" style="margin-bottom:15px"><div class="section-row"><h2>Monthly leave summary · ${esc(month)}</h2><button class="btn btn-sm" data-export="leave-summary">Export CSV</button></div>${table(['Employee ID','Name','Leave type','Opening','Credited','Taken (approved)','Closing balance'],balanceRows)}</div>
+        <div class="card card-pad"><div class="section-row"><h2>Leave transactions</h2><span class="muted small">${records.length} record(s)</span></div>${table(['Employee ID','Name','Type','Dates','Days','Approval','Credited','Actions'],rows)}</div>`;
+    }
+    function payrollForm(p={}){
+      const val=(k,d=0)=>p[k]??d;
+      return `<form id="payroll-form" class="card form-card" ${editing?'':'hidden'}>
+        <div class="section-row"><h2>${editing?'Edit payroll record':'Add payroll record'}</h2><button type="button" class="btn btn-sm" data-action="close-form">Close</button></div>
+        <div class="form-grid">
+          <div class="field"><label>Employee *</label><select name="employeeId" required>${employeeOptions(p.employeeId)}</select></div>
+          <div class="field"><label>Pay month *</label><input name="month" type="month" required value="${esc(p.month||month)}"></div>
+          <div class="field"><label>Basic salary *</label><input name="basic" type="number" min="0" step="0.01" required value="${val('basic')}"></div>
+          <div class="field"><label>HRA / housing allowance</label><input name="hra" type="number" min="0" step="0.01" value="${val('hra')}"></div>
+          <div class="field"><label>Conveyance allowance</label><input name="conveyance" type="number" min="0" step="0.01" value="${val('conveyance')}"></div>
+          <div class="field"><label>Other allowance</label><input name="otherAllowance" type="number" min="0" step="0.01" value="${val('otherAllowance')}"></div>
+          <div class="field"><label>Other employee deductions</label><input name="otherDeductions" type="number" min="0" step="0.01" value="${val('otherDeductions')}"></div>
+          <div class="field"><label>Employee PF (dummy input)</label><input name="employeePF" type="number" min="0" step="0.01" value="${val('employeePF')}"></div>
+          <div class="field"><label>Employee ESI (dummy input)</label><input name="employeeESI" type="number" min="0" step="0.01" value="${val('employeeESI')}"></div>
+          <div class="field"><label>Employer PF (separate)</label><input name="employerPF" type="number" min="0" step="0.01" value="${val('employerPF')}"></div>
+          <div class="field"><label>Employer ESI (separate)</label><input name="employerESI" type="number" min="0" step="0.01" value="${val('employerESI')}"></div>
+          <div class="field span-3"><div class="notice">Gross = basic + allowances. Net = gross − employee deductions. Employer contributions are excluded from employee net. PF/ESI are not calculated at statutory rates in this demo.</div></div>
+        </div><div class="form-actions"><button class="btn btn-primary" type="submit">Save payroll</button><button class="btn" type="button" data-action="close-form">Cancel</button></div>
+      </form>`;
+    }
+    function payrollTotals(p){
+      const gross=Number(p.basic||0)+Number(p.hra||0)+Number(p.conveyance||0)+Number(p.otherAllowance||0);
+      const deductions=Number(p.otherDeductions||0)+Number(p.employeePF||0)+Number(p.employeeESI||0);
+      return {gross,deductions,net:gross-deductions,employer:Number(p.employerPF||0)+Number(p.employerESI||0)};
+    }
+    function payrollPage(){
+      const records=state.payroll.filter(p=>p.month===month).sort((a,b)=>a.employeeId.localeCompare(b.employeeId));
+      const rows=records.map(p=>{const t=payrollTotals(p);return `<tr><td>${esc(p.employeeId)}</td><td>${esc(empName(p.employeeId))}</td><td>${money(p.basic)}</td><td>${money(Number(p.hra||0)+Number(p.conveyance||0)+Number(p.otherAllowance||0))}</td><td><strong>${money(t.gross)}</strong></td><td>${money(t.deductions)}</td><td><strong>${money(t.net)}</strong></td><td>${money(t.employer)}</td><td><div class="actions"><button class="btn btn-sm" data-edit="payroll" data-id="${esc(p.id)}">Edit</button><button class="btn btn-sm btn-danger" data-delete="payroll" data-id="${esc(p.id)}">Delete</button></div></td></tr>`;});
+      const gross=records.reduce((n,p)=>n+payrollTotals(p).gross,0),net=records.reduce((n,p)=>n+payrollTotals(p).net,0);
+      return `${heading('Payroll inputs','Enter sample salary components and deductions. Gross, net, and employer cost recalculate automatically.',`<button class="btn btn-primary" data-action="new-payroll">＋ Add payroll</button>`)}
+        <div class="toolbar">${monthPicker()}<span class="muted small">Illustrative units only · PF/ESI values must be confirmed against current rules before any operational use.</span></div>
+        ${payrollForm(editing?state.payroll.find(p=>p.id===editing):{})}
+        <div class="stats">${stat('Payroll records',records.length,'Selected month')}${stat('Gross total',money(gross),'Salary + allowances')}${stat('Net total',money(net),'After employee deductions')}${stat('Employer cost',money(records.reduce((n,p)=>n+payrollTotals(p).gross+payrollTotals(p).employer,0)),'Gross + employer PF/ESI')}</div>
+        <div class="card card-pad"><div class="section-row"><h2>Payroll report · ${esc(month)}</h2><button class="btn btn-sm" data-export="payroll">Export CSV</button></div>${table(['Employee ID','Name','Basic','Allowances','Gross','Employee deductions','Net salary','Employer contributions','Actions'],rows)}</div>`;
+    }
+    function checklistSelect(items,kind){
+      return `<div class="checklist">${items.map((item,i)=>`<div class="check-row"><span>${esc(item.name)}</span><select data-check-kind="${kind}" data-check-index="${i}" aria-label="${esc(item.name)} status">${['Pending','Received','Complete','Not Applicable'].map(s=>`<option ${item.status===s?'selected':''}>${s}</option>`).join('')}</select><span>${item.status==='Received'||item.status==='Complete'?'✓':'·'}</span></div>`).join('')}</div>`;
+    }
+    function onboardingPage(){
+      const target=state.onboarding.find(o=>o.employeeId===selectedOnboard);
+      const selected=target?.employeeId||'';
+      const docs=target?.documents||CHECK_ITEMS.map(name=>({name,status:'Pending'}));
+      const induction=target?.induction||INDUCTION_ITEMS.map(name=>({name,status:'Pending'}));
+      const done=docs.filter(x=>['Received','Complete','Not Applicable'].includes(x.status)).length;
+      const idu=induction.filter(x=>['Received','Complete','Not Applicable'].includes(x.status)).length;
+      return `${heading('Onboarding & induction','Track joining documents and induction steps without attaching confidential files.',`<button class="btn btn-primary" data-action="new-onboarding">＋ Start checklist</button>`)}
+        <div class="toolbar"><div class="field"><label>Employee</label><select id="onboard-select">${state.employees.map(e=>`<option value="${esc(e.id)}" ${e.id===selected?'selected':''}>${esc(e.id)} — ${esc(e.name)}</option>`).join('')}</select></div><span class="muted small">Only checklist status is stored; do not upload or enter ID/bank document details.</span></div>
+        ${target?`<div class="grid-2">
+          <div class="card card-pad"><div class="section-row"><h2>Joining documents</h2><span class="badge badge-blue">${done}/${docs.length} complete</span></div><div class="progress"><span style="width:${docs.length?done/docs.length*100:0}%"></span></div><div style="height:12px"></div>${checklistSelect(docs,'documents')}</div>
+          <div class="card card-pad"><div class="section-row"><h2>Induction checklist</h2><span class="badge badge-blue">${idu}/${induction.length} complete</span></div><div class="progress"><span style="width:${induction.length?idu/induction.length*100:0}%"></span></div><div style="height:12px"></div>${checklistSelect(induction,'induction')}<div style="margin-top:12px"><form id="onboard-add-form" class="toolbar"><div class="field" style="flex:1"><label for="custom-task">Add custom induction topic</label><input id="custom-task" name="task" required placeholder="e.g. Product walkthrough"></div><button class="btn btn-sm" type="submit">Add topic</button></form></div></div>
+        </div>`:`<div class="card empty">No onboarding record for this employee. Select “Start checklist” to create one.</div>`}
+        <p class="footer-note">Checklist statuses are editable and save automatically. Handle actual offer letters, ID proofs, and bank information only in an authorized secure HR system.</p>`;
+    }
+    let selectedOnboard='EMP010';
+    function leaveReportRows(m){
+      const rows=[];
+      state.employees.forEach(e=>TYPES.forEach(type=>{
+        const selected=state.leaves.filter(l=>l.employeeId===e.id&&l.type===type&&inMonth(l.startDate,m));
+        const opening=Number(e.openingBalances?.[type]||0);
+        const credit=selected.reduce((n,l)=>n+Number(l.credited||0),0);
+        const used=selected.filter(l=>l.status==='Approved').reduce((n,l)=>n+Number(l.days||0),0);
+        rows.push({employeeId:e.id,name:e.name,type,opening,credit,used,closing:opening+credit-used});
+      }));
+      return rows;
+    }
+    function reportTable(title,headers,rows,exportType){
+      return `<div class="card report-card"><div class="section-row"><h2>${title}</h2><button class="btn btn-sm" data-export="${exportType}">CSV</button></div>${table(headers,rows)}</div>`;
+    }
+    function reportsPage(){
+      const att=getAttendanceSummary(month);
+      const leave=leaveReportRows(month);
+      const pays=state.payroll.filter(p=>p.month===month);
+      const joiners=state.employees.filter(e=>inMonth(e.joiningDate,month));
+      const exits=state.employees.filter(e=>e.status==='Exited'&&inMonth(e.exitDate,month));
+      const attRows=att.map(r=>`<tr><td>${esc(r.employee.id)}</td><td>${esc(r.employee.name)}</td><td>${r.scheduled}</td><td>${r.present}</td><td>${r.absent}</td><td>${r.leave}</td><td>${r.late}</td><td>${(r.percent*100).toFixed(1)}%</td></tr>`);
+      const leaveRows=leave.filter(r=>r.used||r.credit||r.opening).map(r=>`<tr><td>${esc(r.employeeId)}</td><td>${esc(r.name)}</td><td>${esc(r.type)}</td><td>${r.opening.toFixed(1)}</td><td>${r.credit.toFixed(1)}</td><td>${r.used.toFixed(1)}</td><td>${r.closing.toFixed(1)}</td></tr>`);
+      const payrollRows=pays.map(p=>{const t=payrollTotals(p);return `<tr><td>${esc(p.employeeId)}</td><td>${esc(empName(p.employeeId))}</td><td>${money(t.gross)}</td><td>${money(t.deductions)}</td><td>${money(t.net)}</td><td>${money(t.employer)}</td></tr>`;});
+      const masterRows=state.employees.map(e=>`<tr><td>${esc(e.id)}</td><td>${esc(e.name)}</td><td>${esc(e.designation)}</td><td>${esc(e.department)}</td><td>${esc(e.joiningDate)}</td><td>${statusBadge(e.status)}</td><td>${esc(e.exitDate||'—')}</td></tr>`);
+      const eventRows=(arr,kind)=>arr.length?arr.map(e=>`<tr><td>${esc(e.id)}</td><td>${esc(e.name)}</td><td>${esc(e.department)}</td><td>${esc(kind==='join'?'joiningDate':'exitDate')}</td><td>${esc(kind==='join'?e.joiningDate:e.exitDate)}</td></tr>`):[`<tr><td colspan="5" class="muted">No ${kind==='join'?'new joiners':'exits'} in ${esc(month)}.</td></tr>`];
+      return `${heading('HR reports','Live reports are calculated from the employee, attendance, leave, and payroll records.',`<button class="btn" data-action="export-json">Download data backup</button>`)}
+        <div class="toolbar">${monthPicker()}<span class="muted small">Export any report as CSV for Excel. Confirm permissions before sharing exports.</span></div>
+        <div class="stats">${stat('Employees',state.employees.length,'Master records')}${stat('New joiners',joiners.length,month)}${stat('Exits',exits.length,month)}${stat('Payroll net',money(pays.reduce((n,p)=>n+payrollTotals(p).net,0)),'Selected month')}</div>
+        <div class="report-grid">
+          ${reportTable('Employee master report',['ID','Name','Designation','Department','Joining date','Status','Exit date'],masterRows,'employee-master')}
+          ${reportTable('Monthly attendance',['ID','Name','Scheduled','Present','Absent','Leave','Late','Attendance'],attRows,'attendance-summary')}
+          ${reportTable('Leave summary',['ID','Name','Type','Opening','Credited','Taken','Closing'],leaveRows,'leave-summary')}
+          ${reportTable('Payroll summary',['ID','Name','Gross','Deductions','Net','Employer contributions'],payrollRows,'payroll')}
+          ${reportTable('New joiners',['ID','Name','Department','Date field','Date'],eventRows(joiners,'join'),'new-joiners')}
+          ${reportTable('Exits',['ID','Name','Department','Date field','Date'],eventRows(exits,'exit'),'exits')}
+        </div>`;
+    }
+    function guidePage(){
+      const qa=[
+        ['How does an HRMS simplify HR operations?','It centralizes employee records and workflows, reduces repetitive entry, supports approvals and reminders, and provides consistent reports. Role-based access and audit trails help control who can see or change records.'],
+        ['What is the difference between payroll and attendance management?','Attendance records scheduled time, presence, absence, leave and exceptions. Payroll uses approved salary and attendance-related inputs to calculate gross pay, deductions and net pay for a pay period.'],
+        ['How are PF and ESI handled in payroll?','Confirm employee/employer coverage, eligible wage components, current statutory rates/ceilings and filing rules from authoritative guidance. Show employee deductions separately from employer contributions, reconcile totals, and retain an approval trail. This demo uses dummy amounts only.'],
+        ['How would you maintain employee data confidentiality?','Collect only necessary information, use approved secure systems, grant least-privilege access, protect exports, avoid unapproved sharing, follow retention rules, and report suspected exposure through the incident process.'],
+        ['How would you resolve attendance discrepancies?','Compare source punches with the roster, shifts, holiday calendar and approved leave; ask the employee and manager for evidence; correct through an authorized workflow; record the reason and approver; and verify payroll impact before cutoff.']
+      ];
+      return `${heading('HRMS practical understanding','Suggested talking points for the assessment. Adapt them to your organization’s policies and local requirements.',`<button class="btn btn-danger" data-action="reset-demo">Reset sample data</button>`)}
+        <div class="qa">${qa.map(([q,a])=>`<div class="qa-item"><strong>${esc(q)}</strong><p>${esc(a)}</p></div>`).join('')}
+        <div class="notice"><strong>Payroll safety:</strong> PF/ESI in this demo are editable sample amounts only, not statutory rates or legal advice. Verify current eligibility and rules before using any real payroll system.</div>
+        <div class="notice"><strong>Privacy:</strong> This browser demo stores data locally without encryption or user accounts. Use dummy data only; it is not suitable for real employee records.</div></div>`;
+    }
+    function render(){
+      let body='';
+      if(view==='dashboard')body=dashboard();
+      else if(view==='employees')body=employeesPage();
+      else if(view==='attendance')body=attendancePage();
+      else if(view==='leave')body=leavePage();
+      else if(view==='payroll')body=payrollPage();
+      else if(view==='onboarding')body=onboardingPage();
+      else if(view==='reports')body=reportsPage();
+      else body=guidePage();
+      shell(body);
+    }
+    function setView(v){view=v;editing=null;search='';departmentFilter='';render();}
+    function formObject(form){return Object.fromEntries(new FormData(form).entries());}
+    function saveEmployee(form){
+      const f=formObject(form), prior=employee(f.id);
+      if(!prior&&state.employees.some(e=>e.id.toLowerCase()===f.id.toLowerCase()))return notify('Employee ID already exists.',true);
+      const record={id:f.id.trim(),name:f.name.trim(),designation:f.designation.trim(),department:f.department.trim(),joiningDate:f.joiningDate,
+        contact:f.contact.trim(),email:f.email.trim(),status:f.status,exitDate:f.exitDate||'',
+        openingBalances:{'Casual Leave':Number(f.cl||0),'Sick Leave':Number(f.sl||0),'Earned Leave':Number(f.el||0)}};
+      if(record.status==='Exited'&&!record.exitDate)return notify('Add an exit date for an exited employee.',true);
+      if(prior)Object.assign(prior,record);else state.employees.push(record);
+      persist();editing=null;render();notify('Employee record saved.');
+    }
+    function saveAttendance(form){
+      const f=formObject(form), same=state.attendance.find(a=>a.employeeId===f.employeeId&&a.date===f.date&&a.id!==editing);
+      if(same){Object.assign(same,{status:f.status,shiftStart:f.shiftStart,inTime:f.inTime});}
+      else if(editing){const a=state.attendance.find(x=>x.id===editing);Object.assign(a,{...f});}
+      else state.attendance.push({id:id(),...f});
+      persist();editing=null;render();notify('Attendance saved; summaries updated.');
+    }
+    function saveLeave(form){
+      const f=formObject(form);
+      if(f.endDate<f.startDate)return notify('End date cannot be before start date.',true);
+      const record={employeeId:f.employeeId,type:f.type,status:f.status,startDate:f.startDate,endDate:f.endDate,days:Number(f.days),credited:Number(f.credited||0)};
+      if(editing)Object.assign(state.leaves.find(l=>l.id===editing),record);else state.leaves.push({id:id(),...record});
+      persist();editing=null;render();notify('Leave record saved; balances updated.');
+    }
+    function savePayroll(form){
+      const f=formObject(form);
+      const record={employeeId:f.employeeId,month:f.month,basic:Number(f.basic),hra:Number(f.hra||0),conveyance:Number(f.conveyance||0),otherAllowance:Number(f.otherAllowance||0),
+        otherDeductions:Number(f.otherDeductions||0),employeePF:Number(f.employeePF||0),employeeESI:Number(f.employeeESI||0),employerPF:Number(f.employerPF||0),employerESI:Number(f.employerESI||0)};
+      const duplicate=state.payroll.find(p=>p.employeeId===record.employeeId&&p.month===record.month&&p.id!==editing);
+      if(duplicate)return notify('A payroll record already exists for this employee and month. Edit it instead.',true);
+      if(editing)Object.assign(state.payroll.find(p=>p.id===editing),record);else state.payroll.push({id:id(),...record});
+      persist();editing=null;render();notify('Payroll input saved; totals updated.');
+    }
+    const csvCell=v=>`"${String(v??'').replaceAll('"','""')}"`;
+    function download(name,content,type='text/csv'){
+      const url=URL.createObjectURL(new Blob([content],{type:`${type};charset=utf-8`}));
+      const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }
+    function exportCsv(kind){
+      let headers=[], rows=[];
+      if(kind==='employee-master'||kind==='new-joiners'||kind==='exits'){
+        const list=kind==='new-joiners'?state.employees.filter(e=>inMonth(e.joiningDate,month)):kind==='exits'?state.employees.filter(e=>e.status==='Exited'&&inMonth(e.exitDate,month)):state.employees;
+        headers=['Employee ID','Name','Designation','Department','Joining Date','Status','Exit Date'];
+        rows=list.map(e=>[e.id,e.name,e.designation,e.department,e.joiningDate,e.status,e.exitDate]);
+      }else if(kind==='attendance-summary'){
+        headers=['Employee ID','Name','Scheduled','Present','Absent','Leave','Weekly Off','Unmarked','Late Arrivals','Attendance %'];
+        rows=getAttendanceSummary(month).map(r=>[r.employee.id,r.employee.name,r.scheduled,r.present,r.absent,r.leave,r.weeklyOff,r.unmarked,r.late,(r.percent*100).toFixed(1)]);
+      }else if(kind==='leave-summary'){
+        headers=['Employee ID','Name','Leave Type','Opening','Credited','Taken','Closing'];
+        rows=leaveReportRows(month).map(r=>[r.employeeId,r.name,r.type,r.opening,r.credit,r.used,r.closing]);
+      }else if(kind==='payroll'){
+        headers=['Employee ID','Name','Month','Basic','Allowances','Gross','Employee Deductions','Net','Employer PF','Employer ESI','Employer Cost'];
+        rows=state.payroll.filter(p=>p.month===month).map(p=>{const t=payrollTotals(p);return[p.employeeId,empName(p.employeeId),p.month,p.basic,Number(p.hra||0)+Number(p.conveyance||0)+Number(p.otherAllowance||0),t.gross,t.deductions,t.net,p.employerPF,p.employerESI,t.gross+t.employer];});
+      }
+      download(`${kind}-${month}.csv`,[headers,...rows].map(row=>row.map(csvCell).join(',')).join('\r\n'));
+      notify('CSV report downloaded.');
+    }
+    function handleAction(action,el){
+      if(action==='new-employee'||action==='new-attendance'||action==='new-leave'||action==='new-payroll'){editing=null;render();const f=document.querySelector('.form-card');if(f){f.hidden=false;f.scrollIntoView({behavior:'smooth',block:'start'});}return;}
+      if(action==='close-form'){editing=null;render();return;}
+      if(action==='calc-leave-days'){
+        const f=document.getElementById('leave-form');const n=weekdayCount(f.elements.startDate.value,f.elements.endDate.value);f.elements.days.value=n;return;
+      }
+      if(action==='new-onboarding'){
+        const sel=document.getElementById('onboard-select')?.value||state.employees.find(e=>e.status==='Active')?.id;
+        if(!sel)return notify('Add an employee before starting onboarding.',true);
+        let o=state.onboarding.find(x=>x.employeeId===sel);
+        if(!o){o={id:id(),employeeId:sel,documents:CHECK_ITEMS.map(name=>({name,status:'Pending'})),induction:INDUCTION_ITEMS.map(name=>({name,status:'Pending'}))};state.onboarding.push(o);}
+        selectedOnboard=sel;persist();render();notify('Onboarding checklist ready.');return;
+      }
+      if(action==='export-json'){download('peopledesk-hrms-backup.json',JSON.stringify(state,null,2),'application/json');notify('Local data backup downloaded.');return;}
+      if(action==='import-json'){document.getElementById('import-file').click();return;}
+      if(action==='reset-demo'){
+        if(confirm('Replace all browser data with the original fictional demo records? Export a backup first if needed.')){
+          state=seedState();persist();editing=null;render();notify('Sample data restored.');
+        }return;
+      }
+    }
+    app.addEventListener('click',e=>{
+      const v=e.target.closest('[data-view]');if(v){setView(v.dataset.view);return;}
+      const edit=e.target.closest('[data-edit]');if(edit){editing=edit.dataset.id;render();document.querySelector('.form-card')?.scrollIntoView({behavior:'smooth',block:'start'});return;}
+      const del=e.target.closest('[data-delete]');if(del){
+        if(!confirm('Delete this record? This cannot be undone.'))return;
+        const map={employee:'employees',attendance:'attendance',leave:'leaves',payroll:'payroll'};
+        const key=map[del.dataset.delete], record=state[key].find(x=>x.id===del.dataset.id);
+        if(del.dataset.delete==='employee'){
+          const linked=state.attendance.some(x=>x.employeeId===record?.id)||state.leaves.some(x=>x.employeeId===record?.id)||state.payroll.some(x=>x.employeeId===record?.id);
+          if(linked)return notify('This employee has linked HR records. Set status to Exited instead of deleting.',true);
+        }
+        state[key]=state[key].filter(x=>x.id!==del.dataset.id);persist();render();notify('Record deleted.');return;
+      }
+      const exportBtn=e.target.closest('[data-export]');if(exportBtn){exportCsv(exportBtn.dataset.export);return;}
+      const action=e.target.closest('[data-action]');if(action){handleAction(action.dataset.action,action);return;}
+    });
+    app.addEventListener('submit',e=>{
+      const form=e.target;if(!form.matches('form'))return;e.preventDefault();
+      const formId=form.getAttribute('id');
+      if(formId==='employee-form')saveEmployee(form);
+      if(formId==='attendance-form')saveAttendance(form);
+      if(formId==='leave-form')saveLeave(form);
+      if(formId==='payroll-form')savePayroll(form);
+      if(formId==='onboard-add-form'){
+        const task=new FormData(form).get('task')?.trim();const o=state.onboarding.find(x=>x.employeeId===selectedOnboard);
+        if(task&&o){o.induction.push({name:task,status:'Pending'});persist();render();notify('Induction topic added.');}
+      }
+    });
+    app.addEventListener('change',e=>{
+      const el=e.target;
+      if(el.id==='month-filter'){month=el.value||month;render();return;}
+      if(el.id==='search-box'){search=el.value;const cursor=el.selectionStart;render();const box=document.getElementById('search-box');box?.focus();box?.setSelectionRange(cursor,cursor);return;}
+      if(el.id==='dept-filter'){departmentFilter=el.value;render();return;}
+      if(el.id==='onboard-select'){selectedOnboard=el.value;render();return;}
+      if(el.dataset.checkKind){
+        const o=state.onboarding.find(x=>x.employeeId===selectedOnboard), list=o?.[el.dataset.checkKind], item=list?.[Number(el.dataset.checkIndex)];
+        if(item){item.status=el.value;persist();render();}
+      }
+      if(el.name==='startDate'||el.name==='endDate'){
+        const f=el.closest('form');if(f?.id==='leave-form'){const n=weekdayCount(f.elements.startDate.value,f.elements.endDate.value);if(n)f.elements.days.value=n;}
+      }
+    });
+    app.addEventListener('input',e=>{
+      if(e.target.id==='search-box'){
+        const pos=e.target.selectionStart;search=e.target.value;
+        const list=state.employees.filter(x=>(!search||`${x.id} ${x.name} ${x.department} ${x.designation}`.toLowerCase().includes(search.toLowerCase()))&&(!departmentFilter||x.department===departmentFilter));
+        const rows=list.map(x=>`<tr><td><strong>${esc(x.id)}</strong></td><td>${esc(x.name)}</td><td>${esc(x.designation)}</td><td>${esc(x.department)}</td><td>${esc(x.joiningDate)}</td><td>${statusBadge(x.status)}</td><td>${esc(x.contact||'—')}</td><td><div class="actions"><button class="btn btn-sm" data-edit="employee" data-id="${esc(x.id)}">Edit</button><button class="btn btn-sm btn-danger" data-delete="employee" data-id="${esc(x.id)}">Delete</button></div></td></tr>`);
+        const tableEl=document.querySelector('.card-pad .table-wrap');if(tableEl)tableEl.outerHTML=table(['ID','Name','Designation','Department','Joining date','Status','Contact (dummy)','Actions'],rows);
+        const count=document.getElementById('employee-count');if(count)count.textContent=`${list.length} employee(s)`;
+        const input=document.getElementById('search-box');if(input){input.focus();input.setSelectionRange(pos,pos);}
+      }
+    });
+    document.addEventListener('change',e=>{
+      if(e.target.id==='import-file'){
+        const file=e.target.files?.[0];if(!file)return;
+        const reader=new FileReader();
+        reader.onload=()=>{
+          try{const parsed=JSON.parse(reader.result);if(!parsed||!Array.isArray(parsed.employees)||!Array.isArray(parsed.attendance)||!Array.isArray(parsed.leaves)||!Array.isArray(parsed.payroll))throw new Error('Backup format not recognized.');
+            if(!confirm('Import and replace all current browser data with this backup?'))return;
+            state={...seedState(),...parsed};persist();render();notify('Backup imported.');
+          }catch(err){console.error(err);notify(`Could not import backup: ${err.message}`,true);}
+          e.target.value='';
+        };
+        reader.readAsText(file);
+      }
+    });
+    render();
+  })();
+  </script>
+</body>
+</html>

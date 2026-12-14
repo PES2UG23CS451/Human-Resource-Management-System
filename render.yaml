@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: peopledesk-demo
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm ci && npm run db:generate && npm run build
+    startCommand: npm run db:migrate && npm --workspace backend run start
+    healthCheckPath: /api/health
+    initialDeployHook: npm run db:seed
+    envVars:
+      - key: NODE_VERSION
+        value: 22.12.0
+      - key: DATABASE_URL
+        fromDatabase:
+          name: peopledesk-demo-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 8h
+      - key: NODE_ENV
+        value: production
+      - key: DEMO_ADMIN_PASSWORD
+        generateValue: true
+      - key: DEMO_EXEC_PASSWORD
+        generateValue: true
+      - key: DEMO_EMPLOYEE_PASSWORD
+        generateValue: true
+
+databases:
+  - name: peopledesk-demo-db
+    databaseName: peopledesk
+    user: peopledesk
+    region: singapore
+    plan: free
+    postgresMajorVersion: "16"

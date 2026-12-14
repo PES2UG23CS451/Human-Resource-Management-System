@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: peopledesk
+      POSTGRES_USER: peopledesk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-only-change-this}
+    ports:
+      - "55432:5432"
+    volumes:
+      - peopledesk-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U peopledesk -d peopledesk"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  peopledesk-postgres:
